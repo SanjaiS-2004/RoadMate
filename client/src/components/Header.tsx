@@ -1,5 +1,6 @@
 import { FC, useState } from 'react';
 import { useLocation } from 'wouter';
+import roadMateLogo from '../assets/road_mate_logo.png';
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -25,8 +26,7 @@ const Header: FC<HeaderProps> = ({ onSearch }) => {
       <div className="max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center" onClick={() => navigate('/')}>
-            <i className="fa-solid fa-car-side text-2xl mr-2"></i>
-            <h1 className="text-xl font-sans font-bold">RoadMate</h1>
+            <img src={roadMateLogo} alt="RoadMate Logo" className="h-12 w-auto" />
           </div>
           <div className="flex items-center space-x-4">
             <button className="relative">
