@@ -6,6 +6,7 @@ import ChatbotInterface from '@/components/ChatbotInterface';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Profile: FC = () => {
   const [, navigate] = useLocation();
@@ -16,7 +17,27 @@ const Profile: FC = () => {
     name: "John Doe",
     email: "john.doe@example.com",
     phone: "+1 (555) 123-4567",
-    avatar: null
+    avatar: null,
+    insurance: {
+      provider: "SafeRoad Insurance",
+      policyNumber: "SR-45678-B",
+      expiryDate: "2025-12-31",
+      coverageType: "Premium",
+      lastMaintenance: "2023-11-15"
+    },
+    vehicle: {
+      make: "Toyota",
+      model: "Camry",
+      year: 2020,
+      license: "ABC-1234",
+      vin: "1HGCM82633A123456",
+      maintenance: [
+        { type: "Engine Oil Change", date: "2023-10-12" },
+        { type: "Tire Rotation", date: "2023-11-05" },
+        { type: "Brake Inspection", date: "2023-11-15" }
+      ],
+      nextMaintenance: "2024-05-15"
+    }
   };
 
   return (
@@ -45,6 +66,72 @@ const Profile: FC = () => {
                 </div>
               </div>
               <Button variant="outline" className="w-full">Edit Profile</Button>
+            </CardContent>
+          </Card>
+          
+          {/* Insurance & Maintenance Tabs */}
+          <Card className="mb-6">
+            <CardHeader className="pb-2">
+              <CardTitle>Insurance & Maintenance</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Tabs defaultValue="insurance" className="w-full">
+                <TabsList className="grid grid-cols-2 mb-4">
+                  <TabsTrigger value="insurance">Insurance</TabsTrigger>
+                  <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="insurance" className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">Insurance Provider</span>
+                    <span className="text-sm font-medium">{user.insurance.provider}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">Policy Number</span>
+                    <span className="text-sm font-medium">{user.insurance.policyNumber}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">Coverage Type</span>
+                    <span className="text-sm font-medium">{user.insurance.coverageType}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">Expiry Date</span>
+                    <span className="text-sm font-medium">{new Date(user.insurance.expiryDate).toLocaleDateString()}</span>
+                  </div>
+                  <Button variant="outline" className="w-full mt-2">Update Insurance Info</Button>
+                </TabsContent>
+                
+                <TabsContent value="maintenance" className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">Vehicle</span>
+                    <span className="text-sm font-medium">{user.vehicle.make} {user.vehicle.model} ({user.vehicle.year})</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">License Plate</span>
+                    <span className="text-sm font-medium">{user.vehicle.license}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-500">VIN</span>
+                    <span className="text-sm font-medium">{user.vehicle.vin}</span>
+                  </div>
+                  
+                  <div className="pt-2 border-t">
+                    <div className="text-sm font-medium pb-2">Maintenance History</div>
+                    {user.vehicle.maintenance.map((item, index) => (
+                      <div key={index} className="flex justify-between mb-2">
+                        <span className="text-sm text-gray-500">{item.type}</span>
+                        <span className="text-sm font-medium">{new Date(item.date).toLocaleDateString()}</span>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="flex justify-between pt-2 border-t">
+                    <span className="text-sm text-gray-500">Next Scheduled</span>
+                    <span className="text-sm font-medium">{new Date(user.vehicle.nextMaintenance).toLocaleDateString()}</span>
+                  </div>
+                  <Button variant="outline" className="w-full mt-2">Schedule Maintenance</Button>
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
           
