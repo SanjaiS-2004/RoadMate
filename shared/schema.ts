@@ -1,6 +1,7 @@
-import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 // User schema
 export const users = pgTable("users", {
@@ -61,8 +62,8 @@ export const insertServiceProviderSchema = createInsertSchema(serviceProviders).
 // Provider services schema - many-to-many relationship
 export const providerServices = pgTable("provider_services", {
   id: serial("id").primaryKey(),
-  providerId: integer("provider_id").notNull(),
-  categoryId: integer("category_id").notNull(),
+  providerId: integer("provider_id").notNull().references(() => serviceProviders.id),
+  categoryId: integer("category_id").notNull().references(() => serviceCategories.id),
 });
 
 export const insertProviderServiceSchema = createInsertSchema(providerServices).pick({
@@ -73,9 +74,9 @@ export const insertProviderServiceSchema = createInsertSchema(providerServices).
 // Service booking schema
 export const bookings = pgTable("bookings", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
-  providerId: integer("provider_id").notNull(),
-  categoryId: integer("category_id").notNull(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  providerId: integer("provider_id").notNull().references(() => serviceProviders.id),
+  categoryId: integer("category_id").notNull().references(() => serviceCategories.id),
   status: text("status").notNull(), // pending, active, completed, cancelled
   price: doublePrecision("price"),
   description: text("description"),
@@ -100,7 +101,7 @@ export const insertBookingSchema = createInsertSchema(bookings).pick({
 // Chatbot messages schema
 export const chatMessages = pgTable("chat_messages", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
+  userId: integer("user_id").notNull().references(() => users.id),
   isUserMessage: boolean("is_user_message").notNull(),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -111,6 +112,55 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).pick({
   isUserMessage: true,
   content: true,
 });
+
+// Define relations
+export const usersRelations = relations(users, ({ many }) => ({
+  bookings: many(bookings),
+  chatMessages: many(chatMessages),
+}));
+
+export const serviceCategoriesRelations = relations(serviceCategories, ({ many }) => ({
+  providerServices: many(providerServices),
+  bookings: many(bookings),
+}));
+
+export const serviceProvidersRelations = relations(serviceProviders, ({ many }) => ({
+  providerServices: many(providerServices),
+  bookings: many(bookings),
+}));
+
+export const providerServicesRelations = relations(providerServices, ({ one }) => ({
+  provider: one(serviceProviders, {
+    fields: [providerServices.providerId],
+    references: [serviceProviders.id],
+  }),
+  category: one(serviceCategories, {
+    fields: [providerServices.categoryId],
+    references: [serviceCategories.id],
+  }),
+}));
+
+export const bookingsRelations = relations(bookings, ({ one }) => ({
+  user: one(users, {
+    fields: [bookings.userId],
+    references: [users.id],
+  }),
+  provider: one(serviceProviders, {
+    fields: [bookings.providerId],
+    references: [serviceProviders.id],
+  }),
+  category: one(serviceCategories, {
+    fields: [bookings.categoryId],
+    references: [serviceCategories.id],
+  }),
+}));
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  user: one(users, {
+    fields: [chatMessages.userId],
+    references: [users.id],
+  }),
+}));
 
 // Types
 export type User = typeof users.$inferSelect;
