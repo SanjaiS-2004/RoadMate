@@ -31,7 +31,6 @@ const Header: FC<HeaderProps> = ({ onSearch }) => {
           <div className="flex items-center space-x-4">
             <button className="relative">
               <i className="fa-solid fa-bell text-lg"></i>
-              <span className="absolute -top-1 -right-1 bg-secondary text-primary text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">2</span>
             </button>
             <button 
               className="w-8 h-8 bg-white text-primary rounded-full flex items-center justify-center"
