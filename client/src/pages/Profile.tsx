@@ -45,16 +45,16 @@ const Profile: FC = () => {
       <Header />
       
       <main className="flex-1 overflow-auto">
-        <div className="max-w-lg mx-auto px-4 py-4">
+        <div className="w-full max-w-lg mx-auto px-4 py-4 sm:px-6">
           <h1 className="text-2xl font-semibold mb-4">Your Profile</h1>
           
           {/* User Profile Card */}
-          <Card className="mb-6">
+          <Card className="mb-6 w-full">
             <CardHeader className="pb-2">
               <CardTitle>Account Information</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
                 <Avatar className="h-16 w-16">
                   <AvatarImage src={user.avatar || ''} alt={user.name} />
                   <AvatarFallback className="bg-primary text-white text-xl">{user.name.charAt(0)}</AvatarFallback>
@@ -136,9 +136,9 @@ const Profile: FC = () => {
           </Card>
           
           {/* Navigation Options */}
-          <div className="space-y-3">
+          <div className="space-y-3 w-full">
             <button 
-              className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow"
+              className="w-full bg-white rounded-xl p-3 sm:p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow"
               onClick={() => navigate('/history')}
             >
               <div className="flex items-center">
