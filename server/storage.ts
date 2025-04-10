@@ -14,29 +14,29 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  
+
   // Service category operations
   getServiceCategories(): Promise<ServiceCategory[]>;
   getServiceCategory(id: number): Promise<ServiceCategory | undefined>;
   createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory>;
-  
+
   // Service provider operations
   getServiceProviders(): Promise<ServiceProvider[]>;
   getServiceProvider(id: number): Promise<ServiceProvider | undefined>;
   getNearbyServiceProviders(latitude: number, longitude: number, categoryId?: number): Promise<ServiceProvider[]>;
   createServiceProvider(provider: InsertServiceProvider): Promise<ServiceProvider>;
-  
+
   // Provider services operations
   getProviderServices(providerId: number): Promise<ProviderService[]>;
   getProvidersForCategory(categoryId: number): Promise<number[]>;
   createProviderService(providerService: InsertProviderService): Promise<ProviderService>;
-  
+
   // Booking operations
   getBookings(userId: number): Promise<Booking[]>;
   getBooking(id: number): Promise<Booking | undefined>;
   createBooking(booking: InsertBooking): Promise<Booking>;
   updateBookingStatus(id: number, status: string): Promise<Booking | undefined>;
-  
+
   // Chat operations
   getChatMessages(userId: number): Promise<ChatMessage[]>;
   createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
@@ -49,7 +49,7 @@ export class MemStorage implements IStorage {
   private providerServices: Map<number, ProviderService>;
   private bookings: Map<number, Booking>;
   private chatMessages: Map<number, ChatMessage>;
-  
+
   // User ID counter
   private userIdCounter: number;
   private categoryIdCounter: number;
@@ -65,14 +65,14 @@ export class MemStorage implements IStorage {
     this.providerServices = new Map();
     this.bookings = new Map();
     this.chatMessages = new Map();
-    
+
     this.userIdCounter = 1;
     this.categoryIdCounter = 1;
     this.providerIdCounter = 1;
     this.providerServiceIdCounter = 1;
     this.bookingIdCounter = 1;
     this.chatMessageIdCounter = 1;
-    
+
     // Initialize with sample data
     this.initSampleData();
   }
@@ -85,10 +85,9 @@ export class MemStorage implements IStorage {
       { name: "Towing", icon: "truck-pickup" },
       { name: "Fuel", icon: "oil-can" },
       { name: "Repairs", icon: "cog" },
-      { name: "Tire", icon: "ring" },
-      { name: "Locksmith", icon: "key" }
+      { name: "Tire", icon: "ring" }
     ];
-    
+
     categories.forEach(category => {
       this.createServiceCategory(category);
     });
@@ -129,7 +128,7 @@ export class MemStorage implements IStorage {
         address: "789 Tow Blvd, San Francisco, CA" 
       }
     ];
-    
+
     providers.forEach(provider => {
       this.createServiceProvider(provider);
     });
@@ -145,7 +144,7 @@ export class MemStorage implements IStorage {
       { providerId: 3, categoryId: 2 }, // City Towing - Towing
       { providerId: 3, categoryId: 3 }  // City Towing - Fuel
     ];
-    
+
     providerServices.forEach(service => {
       this.createProviderService(service);
     });
@@ -196,13 +195,13 @@ export class MemStorage implements IStorage {
 
   async getNearbyServiceProviders(latitude: number, longitude: number, categoryId?: number): Promise<ServiceProvider[]> {
     let providers = Array.from(this.serviceProviders.values());
-    
+
     if (categoryId) {
       // Get provider IDs for the specified category
       const providerIds = await this.getProvidersForCategory(categoryId);
       providers = providers.filter(provider => providerIds.includes(provider.id));
     }
-    
+
     // Sort by distance - in a real app, we would calculate the actual distance based on lat/long
     // For this mock, we'll just use the pre-set distance field
     return providers.sort((a, b) => a.distance - b.distance);
@@ -210,7 +209,7 @@ export class MemStorage implements IStorage {
 
   async createServiceProvider(provider: InsertServiceProvider): Promise<ServiceProvider> {
     const id = this.providerIdCounter++;
-    
+
     // Ensure all fields are correctly typed with null values where appropriate
     const newProvider: ServiceProvider = { 
       ...provider, 
@@ -219,7 +218,7 @@ export class MemStorage implements IStorage {
       imageUrl: provider.imageUrl ?? null,
       address: provider.address ?? null
     };
-    
+
     this.serviceProviders.set(id, newProvider);
     return newProvider;
   }
@@ -272,7 +271,7 @@ export class MemStorage implements IStorage {
   async updateBookingStatus(id: number, status: string): Promise<Booking | undefined> {
     const booking = this.bookings.get(id);
     if (!booking) return undefined;
-    
+
     const updatedBooking: Booking = { ...booking, status };
     this.bookings.set(id, updatedBooking);
     return updatedBooking;
@@ -341,13 +340,13 @@ export class DatabaseStorage implements IStorage {
 
   async getNearbyServiceProviders(latitude: number, longitude: number, categoryId?: number): Promise<ServiceProvider[]> {
     let providers = await db.select().from(serviceProviders);
-    
+
     if (categoryId) {
       // Get provider IDs for the specified category
       const providerIds = await this.getProvidersForCategory(categoryId);
       providers = providers.filter(provider => providerIds.includes(provider.id));
     }
-    
+
     // Sort by distance - in a real app, we would calculate the actual distance based on lat/long
     // For this mock, we'll just use the pre-set distance field
     return providers.sort((a, b) => a.distance - b.distance);
@@ -371,7 +370,7 @@ export class DatabaseStorage implements IStorage {
       .select({ providerId: providerServices.providerId })
       .from(providerServices)
       .where(eq(providerServices.categoryId, categoryId));
-      
+
     return results.map(r => r.providerId);
   }
 
@@ -433,7 +432,7 @@ export class DatabaseStorage implements IStorage {
 export const initializeDatabase = async () => {
   // Check if categories exist
   const existingCategories = await db.select().from(serviceCategories);
-  
+
   // If no categories, seed with initial data
   if (existingCategories.length === 0) {
     const categories = [
@@ -441,14 +440,13 @@ export const initializeDatabase = async () => {
       { name: "Towing", icon: "truck-pickup" },
       { name: "Fuel", icon: "oil-can" },
       { name: "Repairs", icon: "cog" },
-      { name: "Tire", icon: "ring" },
-      { name: "Locksmith", icon: "key" }
+      { name: "Tire", icon: "ring" }
     ];
-    
+
     for (const category of categories) {
       await db.insert(serviceCategories).values(category);
     }
-    
+
     // Add service providers
     const providers = [
       { 
@@ -485,14 +483,14 @@ export const initializeDatabase = async () => {
         address: "789 Tow Blvd, San Francisco, CA" 
       }
     ];
-    
+
     // Insert providers and save their IDs
     const providerIds = [];
     for (const provider of providers) {
       const [newProvider] = await db.insert(serviceProviders).values(provider).returning({ id: serviceProviders.id });
       providerIds.push(newProvider.id);
     }
-    
+
     // Link providers to service categories
     const providerServicesList = [
       { providerId: providerIds[0], categoryId: 1 }, // Quick Fix Auto - Battery
@@ -504,7 +502,7 @@ export const initializeDatabase = async () => {
       { providerId: providerIds[2], categoryId: 2 }, // City Towing - Towing
       { providerId: providerIds[2], categoryId: 3 }  // City Towing - Fuel
     ];
-    
+
     for (const service of providerServicesList) {
       await db.insert(providerServices).values({
         providerId: service.providerId,
