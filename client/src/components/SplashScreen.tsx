@@ -25,6 +25,10 @@ const SplashScreen: FC<SplashScreenProps> = ({ hidden }) => {
               src="/images/roadmate-logo.png" 
               alt="RoadMate Logo" 
               className="w-full h-full object-contain"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/roadmate-logo.png';
+              }}
             />
           </motion.div>
         </motion.div>
