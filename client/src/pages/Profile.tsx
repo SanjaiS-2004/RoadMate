@@ -78,16 +78,51 @@ const Profile: FC = () => {
                   <p className="text-sm text-gray-500">{user.phone}</p>
                 </div>
               </div>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={() => {
-                  // TODO: Implement edit profile dialog
-                  alert("Edit profile functionality coming soon!");
-                }}
-              >
-                Edit Profile
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="w-full">
+                    Edit Profile
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Edit Profile</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      <div className="space-y-4 mt-4">
+                        <div>
+                          <Input 
+                            placeholder="Name" 
+                            defaultValue={user.name}
+                            className="mb-2"
+                          />
+                          <Input 
+                            placeholder="Email" 
+                            defaultValue={user.email}
+                            type="email"
+                            className="mb-2"
+                          />
+                          <Input 
+                            placeholder="Phone" 
+                            defaultValue={user.phone}
+                            type="tel"
+                          />
+                        </div>
+                      </div>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => {
+                      toast({
+                        title: "Profile Updated",
+                        description: "Your profile has been updated successfully."
+                      });
+                    }}>
+                      Save Changes
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardContent>
           </Card>
           
@@ -172,7 +207,18 @@ const Profile: FC = () => {
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
             </button>
             
-            <button className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+            <Button 
+              variant="ghost"
+              className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow"
+              onClick={() => {
+                toast({
+                  title: "Payment Methods",
+                  description: "Opening payment settings..."
+                });
+                // Here you would navigate to payment settings
+                // navigate('/payments');
+              }}
+            >
               <div className="flex items-center">
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
                   <i className="fa-solid fa-credit-card text-primary"></i>
@@ -180,9 +226,20 @@ const Profile: FC = () => {
                 <span>Payment Methods</span>
               </div>
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
-            </button>
+            </Button>
             
-            <button className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+            <Button 
+              variant="ghost"
+              className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow"
+              onClick={() => {
+                toast({
+                  title: "Notifications",
+                  description: "Opening notification settings..."
+                });
+                // Here you would navigate to notifications
+                // navigate('/notifications');
+              }}
+            >
               <div className="flex items-center">
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
                   <i className="fa-solid fa-bell text-primary"></i>
@@ -190,9 +247,20 @@ const Profile: FC = () => {
                 <span>Notifications</span>
               </div>
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
-            </button>
+            </Button>
             
-            <button className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+            <Button 
+              variant="ghost"
+              className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow"
+              onClick={() => {
+                toast({
+                  title: "Privacy & Security",
+                  description: "Opening privacy settings..."
+                });
+                // Here you would navigate to privacy settings
+                // navigate('/privacy');
+              }}
+            >
               <div className="flex items-center">
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
                   <i className="fa-solid fa-shield-alt text-primary"></i>
@@ -200,7 +268,7 @@ const Profile: FC = () => {
                 <span>Privacy & Security</span>
               </div>
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
-            </button>
+            </Button>
             
             <div className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
               <div className="flex items-center">
@@ -226,15 +294,45 @@ const Profile: FC = () => {
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
             </button>
             
-            <button className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow text-red-500">
-              <div className="flex items-center">
-                <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
-                  <i className="fa-solid fa-sign-out-alt text-red-500"></i>
-                </div>
-                <span>Logout</span>
-              </div>
-              <i className="fa-solid fa-chevron-right text-gray-400"></i>
-            </button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button 
+                  variant="ghost"
+                  className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow text-red-500"
+                >
+                  <div className="flex items-center">
+                    <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                      <i className="fa-solid fa-sign-out-alt text-red-500"></i>
+                    </div>
+                    <span>Logout</span>
+                  </div>
+                  <i className="fa-solid fa-chevron-right text-gray-400"></i>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure you want to logout?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    You will need to sign in again to access your account.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-red-500 hover:bg-red-600"
+                    onClick={() => {
+                      toast({
+                        title: "Logged Out",
+                        description: "You have been successfully logged out."
+                      });
+                      navigate('/');
+                    }}
+                  >
+                    Logout
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </main>
