@@ -1,7 +1,8 @@
-import { FC, useEffect, useRef } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { FC, useEffect, useCallback } from 'react';
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
 import { useQuery } from '@tanstack/react-query';
+import 'leaflet/dist/leaflet.css'; //This line is not used in the edited code but is present in the original code
+
 
 interface LocationMapProps {
   height?: string;
@@ -22,76 +23,62 @@ const LocationMap: FC<LocationMapProps> = ({
   zoom = 13,
   markers = []
 }) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-
   // Get current location
   const { data: locationData, isLoading } = useQuery({
     queryKey: ['/api/location'],
     enabled: !latitude || !longitude
   });
 
-  useEffect(() => {
-    // Only initialize the map once and when container is ready
-    if (!mapContainerRef.current || mapRef.current) return;
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ''
+  });
 
-    // Check if we have coordinates either from props or API
-    const lat = latitude || (locationData ? locationData.latitude : 37.7749);
-    const lng = longitude || (locationData ? locationData.longitude : -122.4194);
+  const center = {
+    lat: latitude || (locationData ? locationData.latitude : 37.7749),
+    lng: longitude || (locationData ? locationData.longitude : -122.4194)
+  };
 
-    // Create map
-    const map = L.map(mapContainerRef.current).setView([lat, lng], zoom);
-    
-    // Add tile layer (OpenStreetMap)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+  const onLoad = useCallback((map: google.maps.Map) => {
+    const bounds = new window.google.maps.LatLngBounds(center);
+    markers.forEach(marker => bounds.extend({ lat: marker.lat, lng: marker.lng }));
+    map.fitBounds(bounds);
+  }, [markers]);
 
-    // Add current location marker
-    const currentLocationIcon = L.divIcon({
-      html: `<div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center border-2 border-white shadow-md">
-               <div class="w-2 h-2 bg-white rounded-full"></div>
-             </div>`,
-      className: 'custom-div-icon',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12]
-    });
-
-    L.marker([lat, lng], { icon: currentLocationIcon }).addTo(map)
-      .bindPopup('Your current location')
-      .openPopup();
-    
-    // Add other markers if provided
-    markers.forEach(marker => {
-      const serviceIcon = L.divIcon({
-        html: `<div class="w-8 h-8 bg-white rounded-full flex items-center justify-center border-2 border-primary shadow-md">
-                 <i class="fa-solid fa-car-side text-primary text-xs"></i>
-               </div>`,
-        className: 'custom-div-icon',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-
-      L.marker([marker.lat, marker.lng], { icon: serviceIcon }).addTo(map)
-        .bindPopup(marker.title);
-    });
-
-    // Save map instance to ref
-    mapRef.current = map;
-
-    // Cleanup on unmount
-    return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-    };
-  }, [latitude, longitude, zoom, markers, locationData]);
+  if (!isLoaded) return <div>Loading maps...</div>;
 
   return (
     <div className="relative overflow-hidden rounded-xl shadow-inner">
-      <div ref={mapContainerRef} className={`${height} w-full relative z-0`}></div>
-      
+      <div className={`${height} w-full relative z-0`}>
+        <GoogleMap
+          mapContainerStyle={{ width: '100%', height: '100%' }}
+          center={center}
+          zoom={zoom}
+          onLoad={onLoad}
+          options={{
+            zoomControl: true,
+            streetViewControl: false,
+            mapTypeControl: false,
+            fullscreenControl: false
+          }}
+        >
+          {/* Current location marker */}
+          <Marker
+            position={center}
+            title="Your location"
+          />
+
+          {/* Service provider markers */}
+          {markers.map((marker, index) => (
+            <Marker
+              key={index}
+              position={{ lat: marker.lat, lng: marker.lng }}
+              title={marker.title}
+            />
+          ))}
+        </GoogleMap>
+      </div>
+
       {isLoading && (
         <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
           <div className="bg-white/90 px-3 py-1 rounded-full text-sm font-medium text-primary flex items-center">
