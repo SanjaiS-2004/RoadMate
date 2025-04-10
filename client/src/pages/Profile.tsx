@@ -78,7 +78,16 @@ const Profile: FC = () => {
                   <p className="text-sm text-gray-500">{user.phone}</p>
                 </div>
               </div>
-              <Button variant="outline" className="w-full">Edit Profile</Button>
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => {
+                  // TODO: Implement edit profile dialog
+                  alert("Edit profile functionality coming soon!");
+                }}
+              >
+                Edit Profile
+              </Button>
             </CardContent>
           </Card>
           
