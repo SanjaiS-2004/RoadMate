@@ -142,23 +142,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create a bot response
       if (messageData.isUserMessage) {
-        const botResponse = generateBotResponse(messageData.content);
-        const botMessage = await storage.createChatMessage({
-          userId: messageData.userId,
-          isUserMessage: false,
-          content: botResponse
-        });
-        
-        return res.status(201).json({
-          userMessage: message,
-          botMessage
-        });
+        try {
+          const botResponse = generateBotResponse(messageData.content);
+          const botMessage = await storage.createChatMessage({
+            userId: messageData.userId,
+            isUserMessage: false,
+            content: botResponse
+          });
+          
+          return res.status(201).json({
+            userMessage: message,
+            botMessage
+          });
+        } catch (botError) {
+          console.error('Bot response error:', botError);
+          // Still return the user message even if bot fails
+          return res.status(201).json({ userMessage: message });
+        }
       }
       
       res.status(201).json({ userMessage: message });
     } catch (error) {
+      console.error('Chat error:', error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid message data", errors: error.errors });
+      }
+      if (error instanceof Error) {
+        return res.status(500).json({ message: error.message });
       }
       res.status(500).json({ message: "Failed to send message" });
     }
