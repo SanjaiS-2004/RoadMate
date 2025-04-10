@@ -25,8 +25,9 @@ const Header: FC<HeaderProps> = ({ onSearch }) => {
     <header className="bg-white text-primary shadow-md py-2">
       <div className="max-w-lg mx-auto px-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center" onClick={() => navigate('/')}>
+          <div className="flex items-center space-x-2 cursor-pointer" onClick={() => navigate('/')}>
             <img src={roadMateLogo} alt="RoadMate Logo" className="h-8 w-auto" />
+            <span className="font-semibold text-lg">RoadMate</span>
           </div>
           <div className="flex items-center space-x-4">
             <button className="relative">
