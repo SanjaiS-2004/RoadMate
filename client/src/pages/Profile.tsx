@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import Header from '@/components/Header';
 import BottomNav from '@/components/BottomNav';
@@ -7,10 +7,23 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from '@/components/ui/switch';
 
 const Profile: FC = () => {
   const [, navigate] = useLocation();
   const [chatbotVisible, setChatbotVisible] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains('dark');
+    setIsDarkMode(isDark);
+  }, []);
+
+  const toggleTheme = () => {
+    const newMode = !isDarkMode;
+    setIsDarkMode(newMode);
+    document.documentElement.classList.toggle('dark');
+  };
 
   // In a real app, this would fetch the user's data from the API
   const user = {
@@ -180,6 +193,20 @@ const Profile: FC = () => {
               <i className="fa-solid fa-chevron-right text-gray-400"></i>
             </button>
             
+            <div className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+              <div className="flex items-center">
+                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
+                  <i className="fa-solid fa-moon text-primary"></i>
+                </div>
+                <span>Dark Mode</span>
+              </div>
+              <Switch
+                checked={isDarkMode}
+                onCheckedChange={toggleTheme}
+                aria-label="Toggle dark mode"
+              />
+            </div>
+
             <button className="w-full bg-white rounded-xl p-4 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
               <div className="flex items-center">
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
