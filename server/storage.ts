@@ -84,8 +84,7 @@ export class MemStorage implements IStorage {
       { name: "Battery", icon: "car-battery" },
       { name: "Towing", icon: "truck-pickup" },
       { name: "Fuel", icon: "oil-can" },
-      { name: "Repairs", icon: "cog" },
-      { name: "Tire", icon: "ring" }
+      { name: "Repairs", icon: "cog" }
     ];
 
     categories.forEach(category => {
@@ -140,7 +139,6 @@ export class MemStorage implements IStorage {
       { providerId: 1, categoryId: 4 }, // Quick Fix Auto - Repairs
       { providerId: 2, categoryId: 2 }, // Road Heroes - Towing
       { providerId: 2, categoryId: 3 }, // Road Heroes - Fuel
-      { providerId: 2, categoryId: 5 }, // Road Heroes - Tire
       { providerId: 3, categoryId: 2 }, // City Towing - Towing
       { providerId: 3, categoryId: 3 }  // City Towing - Fuel
     ];
@@ -439,8 +437,7 @@ export const initializeDatabase = async () => {
       { name: "Battery", icon: "car-battery" },
       { name: "Towing", icon: "truck-pickup" },
       { name: "Fuel", icon: "oil-can" },
-      { name: "Repairs", icon: "cog" },
-      { name: "Tire", icon: "ring" }
+      { name: "Repairs", icon: "cog" }
     ];
 
     for (const category of categories) {
@@ -498,7 +495,6 @@ export const initializeDatabase = async () => {
       { providerId: providerIds[0], categoryId: 4 }, // Quick Fix Auto - Repairs
       { providerId: providerIds[1], categoryId: 2 }, // Road Heroes - Towing
       { providerId: providerIds[1], categoryId: 3 }, // Road Heroes - Fuel
-      { providerId: providerIds[1], categoryId: 5 }, // Road Heroes - Tire
       { providerId: providerIds[2], categoryId: 2 }, // City Towing - Towing
       { providerId: providerIds[2], categoryId: 3 }  // City Towing - Fuel
     ];
