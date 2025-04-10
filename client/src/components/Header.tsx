@@ -22,7 +22,7 @@ const Header: FC<HeaderProps> = ({ onSearch }) => {
   };
 
   return (
-    <header className="bg-secondary text-white shadow-md py-2">
+    <header className="bg-white text-primary shadow-md py-2">
       <div className="max-w-lg mx-auto px-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center" onClick={() => navigate('/')}>
